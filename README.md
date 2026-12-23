@@ -27,6 +27,10 @@ The Penman-Monteith-Leuning model (`PML_V1`) was proposed by *Leuning et al. (20
 
 **Figure 1.** Data flow of `PML_V2`. Solid blocks are code in this repository. The glass room is the model kernel, which is not among the files here; it is drawn from the [public v0.1.5 source](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js). See also the [original flowchart](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg).
 
+<img src="assets/readme/process-en.svg" width="100%" alt="Two-panel 3D illustration. (a) Carbon and water coupling between atmosphere, canopy, soil and water. (b) A landscape on a tiled base showing rain, radiation, photosynthesis and the four evaporation fluxes.">
+
+**Figure 2.** Processes inside the `PML_V2` kernel, following the public v0.1.5 source. (a) Photosynthesis (GPP) sets canopy conductance (Gc), and Gc sets transpiration (Ec), so carbon and water are solved together. (b) The canopy intercepts net radiation (Rn), and the share τ reaches the soil. Rain left after interception (Pi) limits soil evaporation (Es).
+
 | Script | Exports | Source | Extended period |
 | --- | --- | --- | --- |
 | [`filterGLDAS.js`](filterGLDAS.js) | `GLDAS` | `NASA/GLDAS/V021/NOAH/G025/T3H` | 2021-05-09 to 2022-11-10 |
@@ -69,7 +73,7 @@ The Penman-Monteith-Leuning model (`PML_V1`) was proposed by *Leuning et al. (20
 
 [![World maps of annual ET and GPP in 2018](https://github.com/gee-hydro/gee_PML/raw/stable/doc/PML_V2_2018.png)](https://github.com/gee-hydro/gee_PML/blob/stable/doc/PML_V2_2018.png)
 
-**Figure 2.** Annual evapotranspiration (ET) and gross primary product (GPP) in 2018.
+**Figure 3.** Annual evapotranspiration (ET) and gross primary product (GPP) in 2018.
 
 ### Model variables
 

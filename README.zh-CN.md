@@ -27,6 +27,10 @@ Penman-Monteith-Leuning 模型（`PML_V1`）由 *Leuning et al. (2008)* 提出�
 
 **图 1** `PML_V2` 数据流。实心方块是本仓库中的代码。玻璃房是模型核心，不在本仓库文件之中，依据[公开的 v0.1.5 源码](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js)绘制。另见[原始流程图](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg)。
 
+<img src="assets/readme/process-zh.svg" width="100%" alt="两幅三维示意图。(a) 大气、冠层、土壤与水体之间的碳水耦合。(b) 砖块底座上的景观，展示降水、辐射、光合作用与四种蒸发通量。">
+
+**图 2** `PML_V2` 核心内部的过程，依据公开的 v0.1.5 源码。(a) 光合作用（GPP）决定冠层导度（Gc），Gc 再决定植被蒸腾（Ec），碳与水因此同时求解。(b) 冠层截获净辐射（Rn），其中比例为 τ 的部分到达土壤。扣除截留后的降水（Pi）限制土壤蒸发（Es）。
+
 | 脚本 | 导出变量 | 数据源 | 延长时段 |
 | --- | --- | --- | --- |
 | [`filterGLDAS.js`](filterGLDAS.js) | `GLDAS` | `NASA/GLDAS/V021/NOAH/G025/T3H` | 2021-05-09 至 2022-11-10 |
@@ -69,7 +73,7 @@ Penman-Monteith-Leuning 模型（`PML_V1`）由 *Leuning et al. (2008)* 提出�
 
 [![2018 年 ET 与 GPP 年总量全球分布图](https://github.com/gee-hydro/gee_PML/raw/stable/doc/PML_V2_2018.png)](https://github.com/gee-hydro/gee_PML/blob/stable/doc/PML_V2_2018.png)
 
-**图 2** 2018 年蒸散发（ET）与总初级生产力（GPP）年总量的空间分布。
+**图 3** 2018 年蒸散发（ET）与总初级生产力（GPP）年总量的空间分布。
 
 ### 模型变量
 

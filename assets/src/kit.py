@@ -38,7 +38,7 @@ class Face:
 def face(n): return Face(n)
 
 
-def is_cjk(c): return ord(c) >= 0x2E80 or c in '「」、。・'
+def is_cjk(c): return ord(c) >= 0x2E80 or c in '「」、。・' or 'Α' <= c <= 'ω'      # Archivo has no Greek
 
 
 class Type:

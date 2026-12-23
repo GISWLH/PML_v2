@@ -7,6 +7,9 @@ Fonts (SIL Open Font License, https://github.com/google/fonts, variable files re
 Archivo.ttf, JetBrainsMono.ttf, NotoSansSC.ttf, NotoSansJP.ttf.
 Text is converted to outlines, so readers need no fonts. Wording lives in STR (arch.py),
 LINES (hero.py) and NAMES (parts.py). The painting is set by SEED in hero.py.
+
+The rendered process figure (process-<lang>.svg) is built separately because it needs Blender:
+see the top of process.py.
 """
 import os
 import arch, hero, parts

@@ -27,6 +27,10 @@ Penman-Monteith-Leuning モデル（`PML_V1`）は *Leuning et al. (2008)* が�
 
 **図1** `PML_V2` のデータの流れ。中身の詰まったブロックは、このリポジトリにあるコードです。ガラスの部屋はモデルのコアで、ここのファイルには含まれていないため、[公開版 v0.1.5 のソース](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js)に基づいて描いています。[元のフローチャート](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg)もあります。
 
+<img src="assets/readme/process-ja.svg" width="100%" alt="2枚組の3Dイラスト。(a) 大気・樹冠・土壌・水面の間での炭素と水の結合。(b) タイルの台座に載った風景で、降水、放射、光合成、4種類の蒸発を示す。">
+
+**図2** `PML_V2` のコアの中で起きるプロセス（公開版 v0.1.5 のソースに基づく）。(a) 光合成（GPP）が群落コンダクタンス（Gc）を決め、Gcが蒸散（Ec）を決めるため、炭素と水は同時に解かれます。(b) 樹冠は純放射（Rn）をさえぎり、割合τの分が土壌に届きます。遮断されずに残った降水（Pi）が土壌蒸発（Es）を制限します。
+
 | スクリプト | エクスポート | データ元 | 延長期間 |
 | --- | --- | --- | --- |
 | [`filterGLDAS.js`](filterGLDAS.js) | `GLDAS` | `NASA/GLDAS/V021/NOAH/G025/T3H` | 2021-05-09 ～ 2022-11-10 |
@@ -69,7 +73,7 @@ Penman-Monteith-Leuning モデル（`PML_V1`）は *Leuning et al. (2008)* が�
 
 [![2018年のETとGPPの年間合計を示す世界地図](https://github.com/gee-hydro/gee_PML/raw/stable/doc/PML_V2_2018.png)](https://github.com/gee-hydro/gee_PML/blob/stable/doc/PML_V2_2018.png)
 
-**図2** 2018年の蒸発散量（ET）と総一次生産（GPP）の年間合計。
+**図3** 2018年の蒸発散量（ET）と総一次生産（GPP）の年間合計。
 
 ### モデルの変数
 
