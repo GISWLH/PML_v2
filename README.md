@@ -25,7 +25,7 @@ The Penman-Monteith-Leuning model (`PML_V1`) was proposed by *Leuning et al. (20
 </picture>
 </a>
 
-**Figure 1.** Data flow of `PML_V2`. Solid blocks are code in this repository. The glass room is the model kernel, which is not among the files here; it is drawn from the [public v0.1.5 source](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js). See also the [original flowchart](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg).
+**Figure 1.** Data flow of `PML_V2`. Solid blocks are code in this repository. The glass room is the model kernel, drawn from the [public v0.1.5 source](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js). [R and Python versions](#r-and-python-versions) of it are in this repository. See also the [original flowchart](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg).
 
 <img src="assets/readme/process-en.svg" width="100%" alt="Two-panel 3D illustration. (a) Carbon and water coupling between atmosphere, canopy, soil and water. (b) A landscape on a tiled base showing rain, radiation, photosynthesis and the four evaporation fluxes.">
 
@@ -46,6 +46,42 @@ The Penman-Monteith-Leuning model (`PML_V1`) was proposed by *Leuning et al. (20
 | [`pkg_movmean.js`](function/pkg_movmean.js) | Moving average over an image collection |
 | [`pkg_trend.js`](function/pkg_trend.js) | Linear trend and its t value |
 | [`pkg_export.js`](function/pkg_export.js) | Exports to Drive, Cloud Storage or a GEE asset, whole or in tiles |
+
+## R and Python versions
+
+The `PML_V2` kernel is also here in R and Python. Both give the same results and reproduce the published GEE kernel v0.1.5. [What was checked and what changed](docs/r-python-consistency.md).
+
+| File | What it does |
+| --- | --- |
+| [`python/pml_v2.py`](python/pml_v2.py), [`R/pml_v2.R`](R/pml_v2.R) | Model kernel and site runs, with the same functions in both |
+| [`python/pml_grid.py`](python/pml_grid.py) | Runs on GeoTIFF grids, and prepares LAI from NetCDF |
+| [`R/calibrate_site.R`](R/calibrate_site.R) | Calibrates parameters against observed ET (needs `rtop`) |
+| [`parameters/`](parameters) | Parameters by IGBP class: `rse2019` (published, default) and `terra` |
+| [`tests/`](tests) | Compares R, Python and the GEE kernel |
+
+```sh
+# Site table, Python
+python python/pml_v2.py tests/data/forcing.csv out.csv
+
+# Site table, R
+Rscript -e 'source("R/pml_v2.R"); write.csv(pml_site(read.csv("tests/data/forcing.csv")), "out.csv")'
+
+# GeoTIFF grids, Python
+python python/pml_grid.py run --land landcover.tif --water-code 17 --co2 415 \
+    --lai-dir LAI_tif --meteo-dir GLDAS_tif --surface-dir MODIS_tif --out-dir PML_tif
+```
+
+Grid inputs are one file per date, with the date as `YYYYMMDD` in the name. The land cover file sets the output grid, and inputs on other grids are resampled to it.
+
+| Input | Bands, in order |
+| --- | --- |
+| Land cover | IGBP code. Water is 17 in MCD12Q1 v6: give `--water-code 17` |
+| LAI | LAI |
+| Meteorology | Tmax, Tmin, Tavg, Pa, U2, q, Prcp, Rln, Rs |
+| Surface | Albedo, Emiss |
+| **Output** | GPP, Ec, Ei, Es, ET_water, ET, LAI |
+
+Units are those of [Model variables](#model-variables), except that wind speed `U2` is at 2 m.
 
 <img src="assets/readme/divider-2.svg" width="100%" alt="">
 
@@ -143,6 +179,7 @@ For a small region, turn the `ee.ImageCollection` into one multi-band `ee.Image`
 
 ### Updates
 
+- 2026-12-25: added matching R and Python versions of the kernel
 - 2020-09-11: extended to 2020-05-24, Dongdong Kong
 - 2019-08-02: extended to 2018
 

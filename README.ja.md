@@ -25,7 +25,7 @@ Penman-Monteith-Leuning モデル（`PML_V1`）は *Leuning et al. (2008)* が�
 </picture>
 </a>
 
-**図1** `PML_V2` のデータの流れ。中身の詰まったブロックは、このリポジトリにあるコードです。ガラスの部屋はモデルのコアで、ここのファイルには含まれていないため、[公開版 v0.1.5 のソース](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js)に基づいて描いています。[元のフローチャート](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg)もあります。
+**図1** `PML_V2` のデータの流れ。中身の詰まったブロックは、このリポジトリにあるコードです。ガラスの部屋はモデルのコアで、[公開版 v0.1.5 のソース](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js)に基づいて描いています。その [R版とPython版](#r版とpython版)はこのリポジトリにあります。[元のフローチャート](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg)もあります。
 
 <img src="assets/readme/process-ja.svg" width="100%" alt="2枚組の3Dイラスト。(a) 大気・樹冠・土壌・水面の間での炭素と水の結合。(b) タイルの台座に載った風景で、降水、放射、光合成、4種類の蒸発を示す。">
 
@@ -46,6 +46,42 @@ Penman-Monteith-Leuning モデル（`PML_V1`）は *Leuning et al. (2008)* が�
 | [`pkg_movmean.js`](function/pkg_movmean.js) | 画像コレクションの移動平均 |
 | [`pkg_trend.js`](function/pkg_trend.js) | 線形トレンドとt値 |
 | [`pkg_export.js`](function/pkg_export.js) | Drive、Cloud Storage、GEE assetへ出力（全体または分割） |
+
+## R版とPython版
+
+`PML_V2` のコアには、R版とPython版もあります。両者の結果は一致し、公開済みのGEE版 v0.1.5 を再現します。[確認内容と変更点（英語）](docs/r-python-consistency.md)。
+
+| ファイル | 内容 |
+| --- | --- |
+| [`python/pml_v2.py`](python/pml_v2.py)、[`R/pml_v2.R`](R/pml_v2.R) | モデルのコアと地点計算。関数は両方で同じ |
+| [`python/pml_grid.py`](python/pml_grid.py) | GeoTIFF格子での計算と、NetCDFからのLAIの準備 |
+| [`R/calibrate_site.R`](R/calibrate_site.R) | 観測ETによるパラメータの較正（`rtop` が必要） |
+| [`parameters/`](parameters) | IGBP分類ごとのパラメータ：`rse2019`（論文の値、既定）と `terra` |
+| [`tests/`](tests) | R、Python、GEEのコアを比較 |
+
+```sh
+# Site table, Python
+python python/pml_v2.py tests/data/forcing.csv out.csv
+
+# Site table, R
+Rscript -e 'source("R/pml_v2.R"); write.csv(pml_site(read.csv("tests/data/forcing.csv")), "out.csv")'
+
+# GeoTIFF grids, Python
+python python/pml_grid.py run --land landcover.tif --water-code 17 --co2 415 \
+    --lai-dir LAI_tif --meteo-dir GLDAS_tif --surface-dir MODIS_tif --out-dir PML_tif
+```
+
+格子の入力は1時期につき1ファイルで、ファイル名に `YYYYMMDD` の日付を含めます。出力の格子は土地被覆ファイルに合わせ、格子が異なる入力はそこへリサンプリングします。
+
+| 入力 | バンド（順番どおり） |
+| --- | --- |
+| 土地被覆 | IGBPコード。MCD12Q1 v6 では水域が17なので `--water-code 17` を指定 |
+| LAI | LAI |
+| 気象 | Tmax、Tmin、Tavg、Pa、U2、q、Prcp、Rln、Rs |
+| 地表面 | Albedo、Emiss |
+| **出力** | GPP、Ec、Ei、Es、ET_water、ET、LAI |
+
+単位は[モデルの変数](#モデルの変数)と同じです。ただし風速 `U2` は高さ2 mの値です。
 
 <img src="assets/readme/divider-2.svg" width="100%" alt="">
 
@@ -143,6 +179,7 @@ PMLのプロダクトはGEE標準の `ee.ImageCollection` です。ポリゴン�
 
 ### 更新履歴
 
+- 2026-12-25：互いに一致するR版とPython版のコアを追加
 - 2020-09-11：2020-05-24まで延長、Dongdong Kong
 - 2019-08-02：2018年まで延長
 

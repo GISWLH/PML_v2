@@ -25,7 +25,7 @@ Penman-Monteith-Leuning 模型（`PML_V1`）由 *Leuning et al. (2008)* 提出�
 </picture>
 </a>
 
-**图 1** `PML_V2` 数据流。实心方块是本仓库中的代码。玻璃房是模型核心，不在本仓库文件之中，依据[公开的 v0.1.5 源码](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js)绘制。另见[原始流程图](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg)。
+**图 1** `PML_V2` 数据流。实心方块是本仓库中的代码。玻璃房是模型核心，依据[公开的 v0.1.5 源码](https://github.com/gee-hydro/gee_PML/blob/stable/src/pkg_PMLV2_v0.1.5.js)绘制，其 [R 与 Python 版本](#r-与-python-版本)已收入本仓库。另见[原始流程图](https://github.com/gee-hydro/gee_PML/blob/stable/doc/Figure1_flowchart_of_PML_V2.svg)。
 
 <img src="assets/readme/process-zh.svg" width="100%" alt="两幅三维示意图。(a) 大气、冠层、土壤与水体之间的碳水耦合。(b) 砖块底座上的景观，展示降水、辐射、光合作用与四种蒸发通量。">
 
@@ -46,6 +46,42 @@ Penman-Monteith-Leuning 模型（`PML_V1`）由 *Leuning et al. (2008)* 提出�
 | [`pkg_movmean.js`](function/pkg_movmean.js) | 对影像集合作滑动平均 |
 | [`pkg_trend.js`](function/pkg_trend.js) | 线性趋势及其 t 值 |
 | [`pkg_export.js`](function/pkg_export.js) | 导出到 Drive、Cloud Storage 或 GEE asset，可整幅或分块 |
+
+## R 与 Python 版本
+
+本仓库另有 `PML_V2` 模型核心的 R 版和 Python 版。两者结果一致，并能复现已发布的 GEE v0.1.5 核心。[核对内容与改动说明（英文）](docs/r-python-consistency.md)。
+
+| 文件 | 作用 |
+| --- | --- |
+| [`python/pml_v2.py`](python/pml_v2.py)、[`R/pml_v2.R`](R/pml_v2.R) | 模型核心与站点计算，两边函数相同 |
+| [`python/pml_grid.py`](python/pml_grid.py) | GeoTIFF 栅格计算，以及由 NetCDF 制备 LAI |
+| [`R/calibrate_site.R`](R/calibrate_site.R) | 用实测 ET 率定参数（需要 `rtop`） |
+| [`parameters/`](parameters) | 各 IGBP 类型的参数：`rse2019`（论文发布值，默认）和 `terra` |
+| [`tests/`](tests) | 对比 R、Python 与 GEE 核心 |
+
+```sh
+# Site table, Python
+python python/pml_v2.py tests/data/forcing.csv out.csv
+
+# Site table, R
+Rscript -e 'source("R/pml_v2.R"); write.csv(pml_site(read.csv("tests/data/forcing.csv")), "out.csv")'
+
+# GeoTIFF grids, Python
+python python/pml_grid.py run --land landcover.tif --water-code 17 --co2 415 \
+    --lai-dir LAI_tif --meteo-dir GLDAS_tif --surface-dir MODIS_tif --out-dir PML_tif
+```
+
+栅格输入每期一个文件，文件名中含 `YYYYMMDD` 日期。输出格网以土地覆盖文件为准，其他格网的输入会重采样到该格网。
+
+| 输入 | 波段（按顺序） |
+| --- | --- |
+| 土地覆盖 | IGBP 代码。MCD12Q1 v6 中水体为 17，需指定 `--water-code 17` |
+| LAI | LAI |
+| 气象 | Tmax、Tmin、Tavg、Pa、U2、q、Prcp、Rln、Rs |
+| 地表 | Albedo、Emiss |
+| **输出** | GPP、Ec、Ei、Es、ET_water、ET、LAI |
+
+单位见[模型变量](#模型变量)，但风速 `U2` 为 2 m 高度的值。
 
 <img src="assets/readme/divider-2.svg" width="100%" alt="">
 
@@ -143,6 +179,7 @@ PML 产品是 GEE 中标准的 `ee.ImageCollection`，可以用面状 shapefile 
 
 ### 更新记录
 
+- 2026-12-25：新增相互一致的 R 与 Python 版模型核心
 - 2020-09-11：延长至 2020-05-24，Dongdong Kong
 - 2019-08-02：延长至 2018 年
 
